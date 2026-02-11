@@ -4,8 +4,8 @@ import { Todo } from '../types/Todo'
 
 interface RowProps {
   item: Todo
-  deleteTodo: (id: number) => Promise<void>
-  toggleTodo?: (id: number) => Promise<void>
+  deleteTodo: (id: number) => void
+  toggleTodo?: (id: number) => void
 }
 
 export default function Row({ item, deleteTodo, toggleTodo }: RowProps) {

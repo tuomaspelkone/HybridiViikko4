@@ -1,64 +1,14 @@
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useState } from 'react';
 import { FlatList, StyleSheet, TextInput, View, TouchableOpacity, Text } from 'react-native';
-import { Todo } from './types/Todo';
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import Row from './components/Row';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTodos } from './hooks/useTodos';
 
 
 export default function App() {
-  const [newTask, setnewTask] = useState('')
-  const [todos, setTodos] = useState<Todo[]>([])
-
-
-  useEffect(() => {
-    loadTodos()
-  }, [])
-
-  const saveTodos = async (items: Todo[]) => {
-    try {
-      await AsyncStorage.setItem('todos', JSON.stringify(items))
-    } catch (e) {
-      // ignore for now
-    }
-  }
-
-  const loadTodos = async () => {
-    try {
-      const s = await AsyncStorage.getItem('todos')
-      if (!s) {
-        setTodos([])
-        return
-      }
-      const parsed = JSON.parse(s) as Todo[]
-      setTodos(parsed)
-    } catch (e) {
-      setTodos([])
-    }
-  }
-
-  const addTodo = async () => {
-    if (!newTask.trim()) return
-    const t: Todo = { id: Date.now(), text: newTask.trim(), completed: false }
-    const newList = [t, ...todos]
-    setTodos(newList)
-    setnewTask('')
-    await saveTodos(newList)
-  }
-
-  const deleteTodo = async (id: number): Promise<void> => {
-    const newList = todos.filter((x) => x.id !== id)
-    setTodos(newList)
-    await saveTodos(newList)
-  }
-
-  const toggleTodo = async (id: number) => {
-    const newList = todos.map((t) => t.id === id ? { ...t, completed: !t.completed } : t)
-    setTodos(newList)
-    await saveTodos(newList)
-  }
-
+const {todos, addTodo, deleteTodo, toggleTodo} = useTodos()
+const [newTask, setnewTask] = useState('')
 
   return (
     <View style={styles.container}>
@@ -70,10 +20,16 @@ export default function App() {
           placeholder='Enter task'
           value={newTask}
           onChangeText={setnewTask}
-          onSubmitEditing={addTodo}
+          onSubmitEditing={() => {
+            addTodo(newTask);
+            setnewTask('');
+          }}
           returnKeyType="done"
         />
-        <TouchableOpacity style={styles.addButton} onPress={addTodo}>
+        <TouchableOpacity style={styles.addButton} onPress={() => {
+          addTodo(newTask);
+          setnewTask('');
+        }}>
           <Text style={styles.addButtonText}>Save</Text>
         </TouchableOpacity>
       </View>
